@@ -66,7 +66,7 @@ td{padding:0 6px;border-top:1px solid var(--sep);height:44px}tbody tr:first-chil
 td button{font-size:14px;font-weight:700;padding:0;color:var(--tint);width:100%;text-align:left}.n{text-align:right;white-space:nowrap}
 .foot{text-align:center;margin:26px 0 0}
 /* Soft raised / pressed-in look */
-:root{--bg:#E1E4EC;--ink:#3A3F4B;--muted:#5C6272;--tint:#B84A1B;--sep:rgba(120,130,155,.22);--ok:#1F7347;--bad:#C0392B;--warn:#8F5600;
+:root{--bg:#E1E4EC;--ink:#1C1C1E;--muted:#636368;--tint:#B84A1B;--sep:rgba(120,130,155,.22);--ok:#1F7347;--bad:#C0392B;--warn:#8F5600;
 --up:-7px -7px 16px rgba(255,255,255,.85),8px 10px 22px rgba(150,160,185,.5);--up2:-3px -3px 7px rgba(255,255,255,.95),3px 4px 9px rgba(145,155,180,.55);--in:inset 4px 4px 9px rgba(150,160,185,.5),inset -4px -4px 9px rgba(255,255,255,.85);--face:linear-gradient(145deg,#ECEEF4,#DFE2EB)}
 .wrap{padding:24px 18px 56px}h1{font-weight:700}
 .cols{gap:26px;margin-top:26px}
@@ -106,6 +106,15 @@ th{color:var(--ink)}td button:active{box-shadow:none!important}
 @keyframes breathe{0%,100%{opacity:1}50%{opacity:.2}}
 .lit .box::before{animation:breathe 4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.lit .box::before{animation:none}}
+/* Text sizes shared with the other apps: title 30, section 20, key figure 26, body 13, small 12 */
+body{font-size:13px}
+h1{font-size:30px;line-height:36px}h2,.fold button{font-size:20px;line-height:26px}
+.r1,#act li,#num li,#num em,#chk li,table,th,td button{font-size:13px}
+#act li,#chk li{line-height:20px}
+.r2 b{font-size:26px;line-height:32px}.r2 span{font-size:13px}
+#hd p{font-size:16px;line-height:23px}
+#num b{font-size:14px}#read,.foot{font-size:12px}#sv text{font-size:12px}
+th{color:#3A3A3C}
 </style>
 </head>
 <body>
@@ -120,7 +129,7 @@ th{color:var(--ink)}td button:active{box-shadow:none!important}
 <section class="box" id="sk"><h2>차트 읽기</h2><ul id="chk"></ul></section>
 <section class="box" id="sw"><h2 class="fold"><button id="fold" aria-expanded="false" aria-controls="tbl">내 종목 한눈에<i aria-hidden="true"></i></button></h2><table id="tbl" hidden><thead><tr><th>종목</th><th>장기 추세</th><th class="n">200일선과 차이</th></tr></thead><tbody id="all"></tbody></table></section>
 </div>
-<p class="s foot">차트 규칙에 따라 자동으로 쓴 문장입니다.<br>실적과 뉴스는 반영하지 않습니다.<br><br>차트 코치 · Version 1.1.1 · 2026년 12월 26일</p>
+<p class="s foot">차트 규칙에 따라 자동으로 쓴 문장입니다.<br>실적과 뉴스는 반영하지 않습니다.<br><br>차트 코치 · Version 1.1.2 · 2026년 12월 26일</p>
 </div>
 <script>
 {
@@ -159,7 +168,7 @@ const dt=(s,y=1)=>{const[a,m,d]=s.split('-').map(Number);return (y?a+'년 ':'')+
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const levels=s=>{
  const up=s.px<s.ma,a=[{y:s.ma,c:'#0A66D8',n:'200일선',v:'$'+f(s.ma),q:up?'넘으면 추세 회복':'깨지면 추세 흔들림'},
- {y:s.px,c:'#3A3F4B',n:'현재 가격',v:'$'+f2(s.px),now:1,q:{down:'하락 추세 안',up:'상승 추세 안'}[s.st]||'방향 확인 중'}];
+ {y:s.px,c:'#1C1C1E',n:'현재 가격',v:'$'+f2(s.px),now:1,q:{down:'하락 추세 안',up:'상승 추세 안'}[s.st]||'방향 확인 중'}];
  if(s.res)a.push({z:1,y:(s.res.lo+s.res.hi)/2,c:'#C9372C',n:'저항',v:zd(s.res),q:'넘으면 힘이 붙음'});
  if(s.sup)a.push({z:1,y:(s.sup.lo+s.sup.hi)/2,c:'#1F7A35',n:'지지',v:zd(s.sup),q:'깨지면 더 하락 가능'});
  return a.sort((x,y)=>y.y-x.y);
