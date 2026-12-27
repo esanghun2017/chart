@@ -32,7 +32,7 @@ button::after{content:"";position:absolute;inset:-7px -2px}
 button:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 .pick{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;margin-top:14px}
-.pick button{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}#prev,#next{padding:0;font-size:19px;color:var(--tint)}
+.pick button{background:linear-gradient(180deg,#fff,#F7F7FA);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 14px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.06)}#prev,#next{padding:0;font-size:19px;color:var(--tint)}
 #open{display:flex;align-items:center;justify-content:space-between;text-align:left}#open b{font-size:15px}#open i{font-style:normal;color:var(--tint);font-weight:500}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin-top:12px}#grid[hidden]{display:none}
 #grid button{background:#E9E9EF;font-weight:700;min-height:38px;padding:0;display:flex;align-items:center;justify-content:center;gap:5px}#grid button::after{inset:-3px}
@@ -79,7 +79,7 @@ td button{font-size:14px;font-weight:700;padding:0;color:var(--tint);width:100%;
 <section class="box" id="sk"><h2>차트 읽기</h2><ul id="chk"></ul></section>
 <section class="box" id="sw"><h2 class="fold"><button id="fold" aria-expanded="false" aria-controls="tbl">내 종목 한눈에<i aria-hidden="true"></i></button></h2><table id="tbl" hidden><thead><tr><th>종목</th><th>장기 추세</th><th class="n">200일선과 차이</th></tr></thead><tbody id="all"></tbody></table></section>
 </div>
-<p class="s foot">차트 규칙에 따라 자동으로 쓴 문장입니다.<br>실적과 뉴스는 반영하지 않습니다.<br><br>차트 코치 · Version 1.2.0 · 2026년 12월 27일</p>
+<p class="s foot">차트 규칙에 따라 자동으로 쓴 문장입니다.<br>실적과 뉴스는 반영하지 않습니다.<br><br>차트 코치 · Version 1.2.1 · 2026년 12월 27일</p>
 </div>
 <script>
 {
