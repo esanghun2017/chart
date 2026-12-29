@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
 <title>차트 코치</title>
-<meta name="claude:search" content="Phone app for reading weekly stock charts one holding at a time, refreshed after each market close. A coloured header gives the long-term trend in one sentence, then the chart with numbered price levels and what each one means. Korean text on a light grey page with white boxes. Also known as a chart reading coach or 주봉 차트 앱.">
+<meta name="claude:search" content="Phone app for reading weekly stock charts one holding at a time, with live prices when the page is pulled down. A coloured header gives the long-term trend in one sentence, then the chart with numbered price levels and what each one means. Korean text on a light grey page with white boxes. Also known as a chart reading coach or 주봉 차트 앱.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="차트 코치">
@@ -19,7 +19,12 @@
 *{box-sizing:border-box;min-width:0}
 html,body{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Heebo",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-feature-settings:"tnum" 1;word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+#scroller{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .wrap{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+#ptr{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:13px;opacity:0;pointer-events:none;z-index:5}
+#ptr .spin{width:22px;height:22px;border:2.5px solid rgba(118,118,128,.12);border-top-color:#007AFF;border-radius:50%;transition:transform .1s linear}
+#ptr.busy .spin{animation:ptrspin .7s linear infinite;transition:none}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 h1{font-size:28px;line-height:34px;letter-spacing:-.025em;margin:0}
 h2{font-size:19px;line-height:25px;letter-spacing:-.02em;margin:0}
 .s{font-size:13px;color:var(--muted)}
@@ -68,6 +73,8 @@ td button{font-size:14px;font-weight:700;padding:0;color:var(--tint);width:100%;
 </style>
 </head>
 <body>
+<div id="ptr"><div class="spin"></div><span id="ptr-t">당겨서 새로고침</span></div>
+<div id="scroller">
 <div class="wrap">
 <h1>차트 코치</h1>
 <div class="s" id="when">불러오는 중</div>
@@ -79,8 +86,10 @@ td button{font-size:14px;font-weight:700;padding:0;color:var(--tint);width:100%;
 <section class="box" id="sk"><h2>차트 읽기</h2><ul id="chk"></ul></section>
 <section class="box" id="sw"><h2 class="fold"><button id="fold" aria-expanded="false" aria-controls="tbl">내 종목 한눈에<i aria-hidden="true"></i></button></h2><table id="tbl" hidden><thead><tr><th>종목</th><th>장기 추세</th><th class="n">200일선과 차이</th></tr></thead><tbody id="all"></tbody></table></section>
 </div>
-<p class="s foot">차트 규칙에 따라 자동으로 쓴 문장입니다.<br>실적과 뉴스는 반영하지 않습니다.<br><br>차트 코치 · Version 1.2.2 · 2026년 12월 27일</p>
+<p class="s foot">차트 규칙에 따라 자동으로 쓴 문장입니다.<br>실적과 뉴스는 반영하지 않습니다.<br><br>차트 코치 · Version 1.3.0 · 2026년 12월 29일</p>
 </div>
+</div>
+<script src="live.js?v=1.3.0"></script>
 <script>
 {
 const $=i=>document.getElementById(i),COL={ok:'#1F7A35',bad:'#D92D20',warn:'#9A5B00'};
@@ -161,24 +170,63 @@ const show=(i,top)=>{
  ['거래량',`${PART?'지난주는 그 전':'이번 주는 지난'} 10주 평균의 ${s.vr.toFixed(1)}배입니다. `+(s.vr>1.3?`${s.vup?'상승':'하락'}에 힘이 실렸습니다.`:s.vr<.7?'움직임의 힘이 약했습니다.':'평소와 비슷합니다.')]];
  $('chk').replaceChildren(...C.map(q=>{const li=el('li');li.append(el('b','',q[0]),el('span','',q[1]));return li}));
  [...$('grid').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
- hint();draw();if(top)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ hint();draw();if(top)$('scroller').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 };
 const tog=o=>{$('grid').hidden=!o;$('open').setAttribute('aria-expanded',o)};
 $('open').onclick=()=>A.length&&tog($('grid').hidden);$('prev').onclick=()=>A.length&&show(k-1);$('next').onclick=()=>A.length&&show(k+1);
 $('fold').onclick=()=>{const t=$('tbl');t.hidden=!t.hidden;$('fold').setAttribute('aria-expanded',!t.hidden)};
 ['갖고 있다면','새로 산다면','매주 할 일'].forEach((t,i)=>{const b=el('button','',t);b.onclick=()=>{tb=i;if(A.length)acts()};$('at').append(b)});
 [[26,'6개월'],[52,'1년'],[104,'2년']].forEach(([n,t])=>{const b=el('button','',t);b.setAttribute('aria-pressed',n===R);b.onclick=()=>{R=n;[...$('rng').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('rng').append(b)});
-const load=()=>fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
- if(D===d.asOf)return;
- const first=!D,t0=first?null:A[k].t;D=d.asOf;PART=d.part;A=d.stocks;A.forEach(calc);
- $('when').textContent=`${dt(d.asOf)} 마감 기준 · 다음 업데이트 ${dt(d.next,0)}`;
+let going=null,WHEN='',shown=0;
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const use=d=>{
+ const first=!D,t0=first?null:A[k].t;D=d;PART=d.part;A=d.stocks;A.forEach(calc);
+ const u=d.at&&new Date(d.at),h=u&&u.getHours();
+ WHEN=u?`${u.getMonth()+1}월 ${u.getDate()}일 ${h<12?'오전':'오후'} ${h%12||12}:${String(u.getMinutes()).padStart(2,'0')} 업데이트 · `+(d.open?'장중 가격':`${dt(d.asOf,0)} 마감 가격`):`${dt(d.asOf)} 마감 기준`;
+ $('when').textContent=WHEN;
  $('note').textContent=PART?'이번 주는 진행 중 · 신호는 금요일 종가로 확인':'이번 주 마감 종가 기준';
  $('grid').replaceChildren(...A.map((s,i)=>{const b=el('button');b.append(el('span','dot '+ST[s.st][1]),s.t);b.onclick=()=>{tog(false);show(i)};return b}));
  $('all').replaceChildren(...A.map((s,i)=>[s,i]).sort((a,b)=>b[0].gap-a[0].gap).map(([s,i])=>{const r=el('tr'),t=el('td'),b=el('button','',s.t);b.onclick=()=>show(i,1);t.append(b);r.append(t,el('td',ST[s.st][1],ST[s.st][0]),el('td','n',pc(s.gap,0)));return r}));
  let t=t0||'NVDA';if(first)try{t=localStorage.getItem('cc-t')||t}catch(e){}
  show(Math.max(0,A.findIndex(s=>s.t===t)));
-}).catch(()=>{if(!D)$('when').textContent='주가를 불러오지 못했습니다. 화면을 다시 열어 주세요.'});
-load();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+};
+/* inside claude.ai the page reads the sheet through the viewer's Google Sheets connector; elsewhere directly */
+const inClaude=!!(window.claude&&window.claude.use);let mcp=null;
+const live=async()=>{
+ if(!inClaude)return CCL.load(D);
+ mcp=mcp||await window.claude.use('mcp');if(!mcp)throw new Error('mcp');
+ let p=(await mcp.callTool('Google Sheets','get_values',{spreadsheetId:CCL.SHEET,range:CCL.TAB+'!A1:W6000'})).payload;if(typeof p=='string')p=JSON.parse(p);if(p&&p.content&&!p.values)p=p.content;
+ return CCL.build(p.values,{old:D});
+};
+const refresh=()=>going||(going=(async()=>{
+ if(!D){const c=LS.get('cc.view');if(c&&c.stocks)use(c);else try{use(await (await fetch('data.json',{cache:'no-store'})).json())}catch(e){}}
+ try{const d=await live();use(d);LS.set('cc.view',d);shown=Date.now()}
+ catch(e){$('when').textContent=D?WHEN+' · 새로 읽지 못했습니다':'주가를 불러오지 못했습니다. 화면을 밑으로 당겨 주세요.'}
+})().finally(()=>{going=null}));
+/* pull down to refresh, same as the Holdings app; a mouse can drag down too */
+{
+ const sc=$('scroller'),wrap=document.querySelector('.wrap'),ind=$('ptr'),txt=$('ptr-t'),spin=ind.querySelector('.spin'),LIMIT=70;
+ let y0=null,x0=0,pull=0,busy=false,vertical=null;
+ const paint=d=>{wrap.style.transform=d?`translateY(${d}px)`:'';ind.style.opacity=Math.min(d/LIMIT,1);if(!busy){spin.style.transform=`rotate(${d*4}deg)`;txt.textContent=d>=LIMIT?'놓으면 새로고침':'당겨서 새로고침'}};
+ const start=(x,y)=>{if(busy||sc.scrollTop>0){y0=null;return}y0=y;x0=x;pull=0;vertical=null;wrap.style.transition=''};
+ const move=(x,y,e)=>{if(y0==null)return;const dy=y-y0,dx=x-x0;
+  if(vertical==null&&(Math.abs(dy)>6||Math.abs(dx)>6))vertical=Math.abs(dy)>Math.abs(dx);
+  if(!vertical||dy<=0||sc.scrollTop>0){if(pull){pull=0;paint(0)}return}
+  if(e.cancelable)e.preventDefault();pull=Math.min(dy*.5,120);paint(pull)};
+ const end=async()=>{if(y0==null)return;y0=null;wrap.style.transition='transform .25s ease';
+  if(pull>=LIMIT){busy=true;paint(50);spin.style.transition='none';spin.style.transform='';ind.classList.add('busy');txt.textContent='업데이트 중…';
+   const t0=Date.now();try{await refresh()}catch(e){}
+   const TURN=700,el=Date.now()-t0;await new Promise(r=>setTimeout(r,Math.max(2*TURN,Math.ceil(el/TURN)*TURN)-el));
+   busy=false;ind.classList.remove('busy');txt.textContent='완료'}
+  pull=0;paint(0);requestAnimationFrame(()=>{spin.style.transition=''})};
+ sc.addEventListener('touchstart',e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+ sc.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+ sc.addEventListener('touchend',end,{passive:true});sc.addEventListener('touchcancel',end,{passive:true});
+ sc.addEventListener('mousedown',e=>{if(e.button==0&&!e.target.closest('button,svg'))start(e.clientX,e.clientY)});
+ addEventListener('mousemove',e=>{if(e.buttons&1)move(e.clientX,e.clientY,e)});addEventListener('mouseup',end);
+}
+refresh();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-shown>30000)refresh()});
 const ro=new ResizeObserver(draw);ro.observe($('sv'));
 }
 </script>
